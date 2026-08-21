@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Review Sentiment Analyzer</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 15px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .header-icon-box {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            color: white;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .app-title {
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .form-label {
+            font-weight: 700;
+            color: #334155;
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            background-color: rgba(248, 250, 252, 0.8);
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            background-color: #fff;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 5px rgba(99, 102, 241, 0.15);
+        }
+
+        .rating-box {
+            background: rgba(241, 245, 249, 0.6);
+            border: 2px solid #e2e8f0;
+            border-radius: 18px;
+            padding: 15px 20px;
+        }
+
+        .star-rating {
+            display: inline-flex;
+            gap: 12px;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .star-rating .star {
+            color: #cbd5e1;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+
+        .star-rating .star.active {
+            color: #f59e0b;
+        }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            border: none;
+            border-radius: 16px;
+            padding: 16px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: white;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35);
+            transition: all 0.3s ease;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.5);
+            color: white;
+        }
+
+        .result-box {
+            background: rgba(248, 250, 252, 0.9);
+            border: 2px dashed #cbd5e1;
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                
+                <div class="card main-card p-4 p-md-5">
+                    
+                    <div class="header-icon-box">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h2 class="text-center app-title mb-2">Customer Review Analyzer</h2>
+                    <p class="text-center text-muted mb-4">Analyze customer tone instantly with a sleek rule-based experience.</p>
+                    
+                    <form method="POST">
+                        <!-- Review Input Field -->
+                        <div class="mb-4">
+                            <label for="review" class="form-label mb-2"><i class="fa-regular fa-comment-dots text-primary me-2"></i>Enter Your Review:</label>
+                            <textarea class="form-control" id="review" name="review" rows="4" placeholder="Type or paste your customer feedback here..." required>{{ user_review }}</textarea>
+                        </div>
+
+                        <!-- Star Rating Component -->
+                        <div class="mb-4">
+                            <label class="form-label mb-2"><i class="fa-solid fa-star text-warning me-2"></i>Select Star Rating:</label>
+                            <div class="rating-box d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div class="star-rating" id="starContainer">
+                                    <i class="fa-solid fa-star star" data-value="1"></i>
+                                    <i class="fa-solid fa-star star" data-value="2"></i>
+                                    <i class="fa-solid fa-star star" data-value="3"></i>
+                                    <i class="fa-solid fa-star star" data-value="4"></i>
+                                    <i class="fa-solid fa-star star" data-value="5"></i>
+                                </div>
+                                <span class="badge bg-white text-dark shadow-sm border px-3 py-2 rounded-pill fw-bold" id="ratingText">Select Rating</span>
+                            </div>
+                            <!-- Hidden input jo Flask ko rating bhejega -->
+                            <input type="hidden" name="rating" id="ratingValue" value="{{ user_rating if user_rating else '5' }}">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-analyze">
+                                <i class="fa-solid fa-chart-line me-2"></i> Analyze Sentiment Now
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Analysis Result Section -->
+                    {% if sentiment %}
+                        <div class="result-box mt-3">
+                            <h5 class="text-secondary fw-bold mb-2">Analysis Result</h5>
+                            <span class="badge bg-{{ badge_class }} fs-4 px-5 py-3 shadow">{{ sentiment }}</span>
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript to Fix Star Selection Persistence -->
+    <script>
+        const stars = document.querySelectorAll('.star-rating .star');
+        const ratingInput = document.getElementById('ratingValue');
+        const ratingText = document.getElementById('ratingText');
+
+        const descriptions = {
+            1: "1 Star (Terrible)",
+            2: "2 Stars (Poor)",
+            3: "3 Stars (Neutral)",
+            4: "4 Stars (Good)",
+            5: "5 Stars (Excellent)"
+        };
+
+        // Function to update star visual colors based on a given number
+        function updateStars(val) {
+            stars.forEach((s, i) => {
+                if (i < val) {
+                    s.classList.add('active');
+                } else {
+                    s.classList.remove('active');
+                }
+            });
+            if (val > 0) {
+                ratingText.textContent = descriptions[val];
+            }
+        }
+
+        // Page load hote hi hidden input ki value ke mutabiq stars highlight karo
+        let savedRating = parseInt(ratingInput.value) || 0;
+        if (savedRating > 0) {
+            updateStars(savedRating);
+        }
+
+        // Jab user kisi star par click kare
+        stars.forEach((star, index) => {
+            star.addEventListener('click', () => {
+                const clickedValue = index + 1;
+                ratingInput.value = clickedValue; // Hidden input me value save ho gi
+                updateStars(clickedValue);       // Visuals update honge
+            });
+        });
+    </script>
+</body>
+</html>
